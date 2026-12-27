@@ -8,7 +8,7 @@
 		<TargetFramework>net472</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-		<LangVersion>10.0</LangVersion>
+		<LangVersion>15</LangVersion>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<Configurations>SN1;BZ</Configurations>
 		<Platforms>AnyCPU</Platforms>
@@ -48,6 +48,7 @@
 		<PackageReference Include="BepInEx.Core" Version="5.4.21" />
 		<PackageReference Include="Unity.InputSystem" Version="1.5.0" />
 		<PackageReference Include="UnityEngine.Modules" Version="2019.4.36" />
+		<PackageReference Include="PolySharp" Version="1.17.1" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(Configuration)|$(Platform)' == 'SN1|AnyCPU'">
