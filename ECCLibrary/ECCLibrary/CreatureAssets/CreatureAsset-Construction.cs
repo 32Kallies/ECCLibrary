@@ -301,9 +301,12 @@ public abstract partial class CreatureAsset
 
         prefab.AddComponent<RemoveSoundsOnKill>();
 
-        ccs.SoundOnDamage = prefab.AddComponent<SoundOnDamage>();
-        ccs.SoundOnDamage.damageType = DamageType.Collide;
-        ccs.SoundOnDamage.sound = ECCSoundAssets.FishSplat;
+        if (Template.SoundOnCollision)
+        {
+            ccs.SoundOnDamage = prefab.AddComponent<SoundOnDamage>();
+            ccs.SoundOnDamage.damageType = DamageType.Collide;
+            ccs.SoundOnDamage.sound = ECCSoundAssets.FishSplat;
+        }
 
         // fear
 

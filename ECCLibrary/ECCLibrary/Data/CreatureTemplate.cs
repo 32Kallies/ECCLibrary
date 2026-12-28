@@ -240,6 +240,11 @@ public sealed class CreatureTemplate
     public float BioReactorCharge { get; set; } = 200f;
 
     /// <summary>
+    /// Determines if the creature has a splat sound when taking collision damage (true by default). 
+    /// </summary>
+    public bool SoundOnCollision { get; set; } = true;
+
+    /// <summary>
     /// The Surface Type applied to the main collider. Default is <see cref="VFXSurfaceTypes.organic"/>.
     /// </summary>
     public VFXSurfaceTypes SurfaceType { get; set; } = VFXSurfaceTypes.organic;
