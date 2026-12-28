@@ -3,7 +3,7 @@
 namespace ECCLibrary;
 
 [BepInPlugin(PluginInfo.GUID, PluginInfo.Name, PluginInfo.Version)]
-[BepInDependency("com.snmodding.nautilus", "1.0.0.56")]
+[BepInDependency("com.snmodding.nautilus", "1.0.0.57")]
 internal class ECCPlugin : BaseUnityPlugin
 {
     public static ECCConfig config = OptionsPanelHandler.RegisterModOptions<ECCConfig>();
