@@ -10,15 +10,14 @@ internal class ExampleLeviathan : CreatureAsset
 
     protected override CreatureTemplate CreateTemplate()
     {
-        var template = new CreatureTemplate(GetModel, BehaviourType.Leviathan, EcoTargetType.Leviathan, 600f)
+        var template = new CreatureTemplate(GetModel, BehaviourType.Leviathan, EcoTargetType.Leviathan,
+            600, LargeWorldEntity.CellLevel.Far, 2000)
         {
-            CellLevel = LargeWorldEntity.CellLevel.Far,
             SwimRandomData = new SwimRandomData(0.2f, 10, new Vector3(30, 10, 30), 4f, 1f, true),
             StayAtLeashData = new StayAtLeashData(0.6f, 10f, 60f),
             AvoidTerrainData = new AvoidTerrainData(0.7f, 10f, 30f, 30f),
             AcidImmune = true,
             BioReactorCharge = 4000,
-            Mass = 2000,
             EyeFOV = -0.75f,
             LocomotionData = new LocomotionData(15, 0.3f),
             SizeDistribution = new AnimationCurve(new Keyframe(0, 0.5f), new Keyframe(1, 1f)),
@@ -34,7 +33,7 @@ internal class ExampleLeviathan : CreatureAsset
         return template;
     }
 
-    public static GameObject GetModel()
+    private static GameObject GetModel()
     {
         var model = new GameObject("CreatureModel");
         model.SetActive(false);

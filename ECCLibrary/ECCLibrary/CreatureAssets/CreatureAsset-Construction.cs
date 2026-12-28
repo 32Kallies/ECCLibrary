@@ -18,8 +18,12 @@ public abstract partial class CreatureAsset
                 yield return new WaitUntil(() => ObjectReferences.Done);
             }
         }
-
-        var prefab = Object.Instantiate(Template.Model);
+        
+        var modelResult = new TaskResult<GameObject>();
+        yield return Template.CreatureModel.GetModelAsync(modelResult);
+        var model = modelResult.Get();
+        
+        var prefab = Object.Instantiate(model);
         prefab.name = PrefabInfo.ClassID;
         prefab.tag = "Creature";
         prefab.SetActive(false);

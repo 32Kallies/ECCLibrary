@@ -34,15 +34,14 @@ internal static class ExamplePatcher
         
         var exampleShark = new SealedCreatureAsset(
             PrefabInfo.WithTechType("ExampleShark", "Example Shark", "An example of a Shark."),
-            new CreatureTemplate(_assetBundle.LoadAsset<GameObject>("SharkPrefab"), BehaviourType.Shark, EcoTargetType.Shark, 200f)
+            new CreatureTemplate(() => _assetBundle.LoadAsset<GameObject>("SharkPrefab"),
+                BehaviourType.Shark, EcoTargetType.Shark, 200f, LargeWorldEntity.CellLevel.Medium, 100)
             {
-                CellLevel = LargeWorldEntity.CellLevel.Medium,
                 SwimRandomData = new SwimRandomData(0.2f, 6f, new Vector3(20, 20, 20)),
                 StayAtLeashData = new StayAtLeashData(0.6f, 6f, 14f),
                 AvoidObstaclesData = new AvoidObstaclesData(0.5f, 6f, false, 5f, 5f),
                 LocomotionData = new LocomotionData(10, 0.3f),
                 BioReactorCharge = 600,
-                Mass = 100,
                 SizeDistribution = new AnimationCurve(new Keyframe(0, 0.5f), new Keyframe(1, 1f)),
                 AnimateByVelocityData = new AnimateByVelocityData(6f),
                 FleeOnDamageData = new FleeOnDamageData(0.8f, 8f),

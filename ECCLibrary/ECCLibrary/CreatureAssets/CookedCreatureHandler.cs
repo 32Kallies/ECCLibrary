@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System;
+using System.Reflection;
 using ECCLibrary.Data;
 
 namespace ECCLibrary;
@@ -11,8 +12,26 @@ public static class CookedCreatureHandler
     /// <summary>
     /// Advanced method to create a cooked/cured creature.
     /// </summary>
+    [Obsolete("Use the overload that accepts a CreatureModel instead of a GameObject", true)]
     public static void RegisterEdibleVariant(PrefabInfo prefabInfo, GameObject creatureModel, EdibleData edibleData, RecipeData recipe,
         string[] fabricatorSteps, TechCategory category, VFXFabricatingData vfxFabricatingSettings = default)
+    {
+        var prefab = new CustomPrefab(prefabInfo);
+        prefab.SetRecipe(recipe)
+            .WithFabricatorType(CraftTree.Type.Fabricator)
+            .WithStepsToFabricatorTab(fabricatorSteps);
+        prefab.SetPdaGroupCategory(TechGroup.Survival, category);
+        prefab.SetGameObject(new CookedCreatureTemplate(prefabInfo, creatureModel, edibleData, vfxFabricatingSettings));
+        prefab.Register();
+        
+        GravSphereHandler.AddAffectedTechType(prefabInfo.TechType);
+    }
+    
+    /// <summary>
+    /// Advanced method to create a cooked/cured creature.
+    /// </summary>
+    public static void RegisterEdibleVariant(PrefabInfo prefabInfo, CreatureModel creatureModel, EdibleData edibleData,
+        RecipeData recipe, string[] fabricatorSteps, TechCategory category, VFXFabricatingData vfxFabricatingSettings = null)
     {
         var prefab = new CustomPrefab(prefabInfo);
         prefab.SetRecipe(recipe)
@@ -83,7 +102,7 @@ public static class CookedCreatureHandler
         var info = PrefabInfo.WithTechType($"Cooked{creature.ClassID}", name, description, "English", false, creatureItemAssembly);
         RegisterEdibleVariant(
             info,
-            creature.Template.Model,
+            creature.Template.CreatureModel,
             cookedData,
             new RecipeData(new Ingredient(creature.TechType, 1)),
             new string[] { "Survival", "CookedFood" },
@@ -119,7 +138,7 @@ public static class CookedCreatureHandler
         var info = PrefabInfo.WithTechType($"Cured{creature.ClassID}", name, description, "English", false, creatureItemAssembly);
         RegisterEdibleVariant(
             info,
-            creature.Template.Model,
+            creature.Template.CreatureModel,
             new EdibleData(foodValue, -2, false),
             new RecipeData(new Ingredient(creature.TechType, 1), new Ingredient(TechType.Salt, 1)),
             new string[] { "Survival", "CuredFood" },
@@ -135,11 +154,19 @@ public static class CookedCreatureHandler
 
     private class CookedCreatureTemplate : PrefabTemplate
     {
-        private readonly GameObject _model;
+        private readonly CreatureModel _model;
         private readonly EdibleData _edible;
         private readonly VFXFabricatingData _vfxFabricatingData;
 
+        [Obsolete("This constructor is obsolete. Use the overload that accepts a CreatureModel.", true)]
         public CookedCreatureTemplate(PrefabInfo info, GameObject creatureModel, EdibleData edibleData, VFXFabricatingData vfxFabricatingData) : base(info)
+        {
+            _model = new CreatureModel(() => creatureModel);
+            _edible = edibleData;
+            _vfxFabricatingData = vfxFabricatingData;
+        }
+        
+        public CookedCreatureTemplate(PrefabInfo info, CreatureModel creatureModel, EdibleData edibleData, VFXFabricatingData vfxFabricatingData) : base(info)
         {
             _model = creatureModel;
             _edible = edibleData;
@@ -148,7 +175,11 @@ public static class CookedCreatureHandler
 
         public override IEnumerator GetPrefabAsync(TaskResult<GameObject> gameObject)
         {
-            GameObject prefab = Object.Instantiate(_model);
+            var modelResult = new TaskResult<GameObject>();
+            yield return modelResult;
+            yield return _model.GetModelAsync(modelResult);
+            
+            GameObject prefab = Object.Instantiate(modelResult.Get());
             prefab.SetActive(false);
             PrefabUtils.AddBasicComponents(prefab, info.ClassID, info.TechType, LargeWorldEntity.CellLevel.Near);
             CreaturePrefabUtils.AddEatable(prefab, _edible);
@@ -165,7 +196,6 @@ public static class CookedCreatureHandler
             var animator = prefab.GetComponentInChildren<Animator>();
             if (animator) animator.enabled = false;
             gameObject.Set(prefab);
-            yield break;
         }
     }
 }

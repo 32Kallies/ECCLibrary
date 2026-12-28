@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection;
 
 namespace ECCLibrary.Data;
 
@@ -8,33 +9,47 @@ namespace ECCLibrary.Data;
 public sealed class CreatureTemplate
 {
     /// <summary>
-    /// Creates a new basic creature template instance. Beyond the constructor, this instance also contains several properties that can be modified.
-    /// </summary>
-    /// <param name="model">The model that is cloned to create the creature GameObject.</param>
-    /// <param name="behaviourType">Goes hand in hand with the EcoTargetType. Please note the Player is a SHARK! Determines very few creature behaviours/interactions.</param>
-    /// <param name="ecoTargetType">Goes hand in hand with the BehaviourType. Determines many interactions with creatures, specifically how this creature is "located" or "targeted" by other creatures</param>
-    /// <param name="maxHealth">Maximum health of this creature.</param>
-    public CreatureTemplate(GameObject model, BehaviourType behaviourType, EcoTargetType ecoTargetType, float maxHealth)
-    {
-        Model = model;
-        BehaviourType = behaviourType;
-        EcoTargetType = ecoTargetType;
-        LiveMixinData = CreatureDataUtils.CreateLiveMixinData(maxHealth);
-    }
-    
-    /// <summary>
-    /// Creates a new basic creature template instance. Beyond the constructor, this instance also contains several properties that can be modified.
+    /// Creates a new basic creature template instance. The constructed instance contains several properties that can be further modified.
     /// </summary>
     /// <param name="modelDelegate">The function that returns the model that will be cloned to create the creature GameObject.</param>
     /// <param name="behaviourType">Goes hand in hand with the EcoTargetType. Please note the Player is a SHARK! Determines very few creature behaviours/interactions.</param>
     /// <param name="ecoTargetType">Goes hand in hand with the BehaviourType. Determines many interactions with creatures, specifically how this creature is "located" or "targeted" by other creatures</param>
     /// <param name="maxHealth">Maximum health of this creature.</param>
-    public CreatureTemplate(Func<GameObject> modelDelegate, BehaviourType behaviourType, EcoTargetType ecoTargetType, float maxHealth)
+    /// <param name="cellLevel">Determines how far the creature will be loaded in. Do not use CellLevel.Batch.</param>
+    /// <param name="mass">Mass in kilograms. Ranges from about 1.8kg to 4050kg. Creatures with a mass above 5 can damage the Seamoth on impact. Defaults to 5kg.</param>
+    /// <param name="bioReactorCharge">Total power output of this creature. Values less than 0 mean the creature cannot be placed in the Bioreactor.</param>
+    public CreatureTemplate(Func<GameObject> modelDelegate, BehaviourType behaviourType, EcoTargetType ecoTargetType,
+        float maxHealth, LargeWorldEntity.CellLevel cellLevel, float mass, float bioReactorCharge = 200f)
     {
-        ModelDelegate = modelDelegate;
+        CreatureModel = modelDelegate;
         BehaviourType = behaviourType;
         EcoTargetType = ecoTargetType;
         LiveMixinData = CreatureDataUtils.CreateLiveMixinData(maxHealth);
+        CellLevel = cellLevel;
+        Mass = mass;
+        BioReactorCharge = bioReactorCharge;
+    }
+    
+    /// <summary>
+    /// Creates a new basic creature template instance. The constructed instance contains several properties that can be further modified.
+    /// </summary>
+    /// <param name="asyncModelDelegate">The function that returns the model that will be cloned to create the creature GameObject.</param>
+    /// <param name="behaviourType">Goes hand in hand with the EcoTargetType. Please note the Player is a SHARK! Determines very few creature behaviours/interactions.</param>
+    /// <param name="ecoTargetType">Goes hand in hand with the BehaviourType. Determines many interactions with creatures, specifically how this creature is "located" or "targeted" by other creatures</param>
+    /// <param name="maxHealth">Maximum health of this creature.</param>
+    /// <param name="cellLevel">Determines how far the creature will be loaded in. Do not use CellLevel.Batch.</param>
+    /// <param name="mass">Mass in kilograms. Ranges from about 1.8kg to 4050kg. Creatures with a mass above 5 can damage the Seamoth on impact. Defaults to 5kg.</param>
+    /// <param name="bioReactorCharge">Total power output of this creature. Values less than 0 mean the creature cannot be placed in the Bioreactor.</param>
+    public CreatureTemplate(Func<IOut<GameObject>, IEnumerator> asyncModelDelegate, BehaviourType behaviourType, EcoTargetType ecoTargetType,
+        float maxHealth, LargeWorldEntity.CellLevel cellLevel, float mass, float bioReactorCharge = 200f)
+    {
+        CreatureModel = asyncModelDelegate;
+        BehaviourType = behaviourType;
+        EcoTargetType = ecoTargetType;
+        LiveMixinData = CreatureDataUtils.CreateLiveMixinData(maxHealth);
+        CellLevel = cellLevel;
+        Mass = mass;
+        BioReactorCharge = bioReactorCharge;
     }
 
     /// <summary>
@@ -65,32 +80,22 @@ public sealed class CreatureTemplate
     /// <summary>
     /// <para>The model that is cloned to create the creature prefab.</para>
     /// </summary>
-    /// <remarks><para>If assigned a value, this will be prioritized over <see cref="ModelDelegate"/>.</para>
-    /// <para>For anything that isn't directly loaded from an asset bundle, it is recommended to use <see cref="UnityEngine.Object.DontDestroyOnLoad"/>.
-    /// If you want to be even safer, add the <see cref="SceneCleanerPreserve"/> to your object.</para></remarks>
+    /// <remarks>This is obsolete. Do not use.</remarks>
     public GameObject Model {
+        [Obsolete("As of ECC 2.3.0, the Model of a creature asset should not be read synchronously. This will be removed in the future.", true)]
         get
         {
+            ECCPlugin.logger.LogError("As of ECC 2.3.0, the Model of a creature asset should not be read synchronously. " +
+                                      "This obsolete property getter will be removed in the future. Use CreatureModel instead.");
             // If the cached model exists, return it
-            if (_model != null) return _model;
-            // Otherwise, get the model from the factory
-            _model = ModelDelegate.Invoke();
-            return _model;
+            if (CreatureModel is Func<GameObject> func) return func.Invoke();
+            throw new NotSupportedException("This feature is no longer supported. Please contact support.");
         }
-        set => _model = value;
+        [Obsolete("This setter is obsolete. Use the CreatureModel property instead.", true)]
+        set => CreatureModel = new CreatureModel(() => value);
     }
 
-    private GameObject _model;
-
-    /// <summary>
-    /// <para>The function for getting the creature prefab model on-demand.</para>
-    /// </summary>
-    /// <remarks>
-    /// <para>Using this over the <see cref="Model"/> property can lead to faster load times,
-    /// because creature assets are not loaded at patch time. If <see cref="Model"/> is assigned a value, this property will be ignored.</para>
-    /// <para>With default implementation this is only called once for each creature, only when it is first spawned.
-    /// </para></remarks>
-    public Func<GameObject> ModelDelegate { get; set; }
+    internal CreatureModel CreatureModel { get; private set; }
 
     /// <summary>
     /// Physic material used for all colliders. If unassigned, will default to <see cref="ECCUtility.FrictionlessPhysicMaterial"/>.
@@ -277,7 +282,7 @@ public sealed class CreatureTemplate
     public AnimationCurve SizeDistribution { get; set; } = new AnimationCurve(new Keyframe[] { new(0, 1), new(1, 1) });
 
     /// <summary>
-    /// Roughly determines how far this creature can be loaded in. Default value is <see cref="LargeWorldEntity.CellLevel.Medium"/>.
+    /// Roughly determines how far this creature can be loaded in.
     /// </summary>
     public LargeWorldEntity.CellLevel CellLevel { get; set; } = LargeWorldEntity.CellLevel.Medium;
 
@@ -333,4 +338,46 @@ public sealed class CreatureTemplate
     /// </summary>
     public TechData.SoundType ItemSoundsType { get; set; } = TechData.SoundType.Fish;
 #endif
+
+    #region OBSOLETE
+    /// <summary>
+    /// Creates a new basic creature template instance. The constructed instance contains several properties that can be further modified.
+    /// </summary>
+    /// <param name="model">The model that is cloned to create the creature GameObject.</param>
+    /// <param name="behaviourType">Goes hand in hand with the EcoTargetType. Please note the Player is a SHARK! Determines very few creature behaviours/interactions.</param>
+    /// <param name="ecoTargetType">Goes hand in hand with the BehaviourType. Determines many interactions with creatures, specifically how this creature is "located" or "targeted" by other creatures</param>
+    /// <param name="maxHealth">Maximum health of this creature.</param>
+    [Obsolete("CreatureTemplate constructors that don't accept a CellLevel or mass are now obsolete.", true)]
+    public CreatureTemplate(GameObject model, BehaviourType behaviourType, EcoTargetType ecoTargetType, float maxHealth)
+    {
+        CreatureModel = new CreatureModel(() => model);
+        BehaviourType = behaviourType;
+        EcoTargetType = ecoTargetType;
+        LiveMixinData = CreatureDataUtils.CreateLiveMixinData(maxHealth);
+        string modName = Assembly.GetCallingAssembly().GetName().Name;
+        ECCPlugin.logger.LogWarning(
+            $"[{modName}] The (GameObject, BehaviourType, EcoTargetType, float) CreatureTemplate " +
+            $"constructor is obsolete! This will be removed in the future.");
+    }
+    
+    /// <summary>
+    /// Creates a new basic creature template instance. The constructed instance contains several properties that can be further modified.
+    /// </summary>
+    /// <param name="modelDelegate">The function that returns the model that will be cloned to create the creature GameObject.</param>
+    /// <param name="behaviourType">Goes hand in hand with the EcoTargetType. Please note the Player is a SHARK! Determines very few creature behaviours/interactions.</param>
+    /// <param name="ecoTargetType">Goes hand in hand with the BehaviourType. Determines many interactions with creatures, specifically how this creature is "located" or "targeted" by other creatures</param>
+    /// <param name="maxHealth">Maximum health of this creature.</param>
+    [Obsolete("CreatureTemplate constructors that don't accept a CellLevel or mass are now obsolete.", true)]
+    public CreatureTemplate(Func<GameObject> modelDelegate, BehaviourType behaviourType, EcoTargetType ecoTargetType, float maxHealth)
+    {
+        CreatureModel = modelDelegate;
+        BehaviourType = behaviourType;
+        EcoTargetType = ecoTargetType;
+        LiveMixinData = CreatureDataUtils.CreateLiveMixinData(maxHealth);
+        string modName = Assembly.GetCallingAssembly().GetName().Name;
+        ECCPlugin.logger.LogWarning(
+            $"[{modName}] The (Func<GameObject>, BehaviourType, EcoTargetType, float) CreatureTemplate " +
+            $"constructor is obsolete! This will be removed in the future.");
+    }
+    #endregion
 }
