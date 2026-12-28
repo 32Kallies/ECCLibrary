@@ -12,7 +12,9 @@
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<Configurations>SN1;BZ</Configurations>
 		<Platforms>AnyCPU</Platforms>
-		<Version>2.2.5</Version>
+		<Version>2.3.0</Version>
+		<BepInExPluginName>ECC Library</BepInExPluginName>
+		<BepInExPluginGuid>com.kallie23.ECCLibrary</BepInExPluginGuid>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'SN1|AnyCPU'">
@@ -46,6 +48,7 @@
 	<!--Import NuGet packages (may not function properly if the nuget.config file is removed!)-->
 	<ItemGroup>
 		<PackageReference Include="BepInEx.Core" Version="5.4.21" />
+		<PackageReference Include="BepInEx.PluginInfoProps" Version="1.1.0" />
 		<PackageReference Include="Unity.InputSystem" Version="1.5.0" />
 		<PackageReference Include="UnityEngine.Modules" Version="2019.4.36" />
 		<PackageReference Include="PolySharp" Version="1.17.1" />

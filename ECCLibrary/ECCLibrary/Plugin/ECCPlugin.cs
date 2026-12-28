@@ -2,8 +2,14 @@
 
 namespace ECCLibrary;
 
-[BepInPlugin(PluginInfo.GUID, PluginInfo.Name, PluginInfo.Version)]
+[BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.snmodding.nautilus", "1.0.0.57")]
+#if SUBNAUTICA
+[BepInProcess("Subnautica.exe")]
+#elif BELOWZERO
+[BepInProcess("SubnauticaZero.exe")]
+[BepInProcess("Subnautica Below Zero")]
+#endif
 internal class ECCPlugin : BaseUnityPlugin
 {
     public static ECCConfig config = OptionsPanelHandler.RegisterModOptions<ECCConfig>();
@@ -14,15 +20,15 @@ internal class ECCPlugin : BaseUnityPlugin
     {
         logger = Logger;
 
-        logger.LogInfo($"Patching {PluginInfo.Name} ({PluginInfo.GUID}) v{PluginInfo.Version}...");
+        logger.LogInfo($"Patching {PluginInfo.PLUGIN_NAME} ({PluginInfo.PLUGIN_GUID}) v{PluginInfo.PLUGIN_VERSION}...");
 
-        Harmony harmony = new Harmony(PluginInfo.GUID);
+        Harmony harmony = new Harmony(PluginInfo.PLUGIN_GUID);
         harmony.PatchAll(Assembly.GetExecutingAssembly());
 
         logger.LogInfo("Attempting to create example creatures....");
 
         Examples.ExamplePatcher.PatchExampleCreatures();
 
-        logger.LogInfo($"Finished patching {PluginInfo.Name}!");
+        logger.LogInfo($"Finished patching {PluginInfo.PLUGIN_NAME}!");
     }
 }

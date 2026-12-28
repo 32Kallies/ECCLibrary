@@ -1,8 +1,8 @@
 ﻿namespace ECCLibrary;
 
-internal class PluginInfo
+internal class LegacyPluginInfo
 {
     public const string GUID = "com.lee23.ecclibrary";
     public const string Name = "ECC Library";
-    public const string Version = "2.2.4";
+    public const string Version = "2.2.5";
 }
