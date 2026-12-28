@@ -1,4 +1,5 @@
-﻿using ECCLibrary.Data;
+﻿using System;
+using ECCLibrary.Data;
 
 namespace ECCLibrary;
 
@@ -25,6 +26,7 @@ public static class CreatureTemplateUtils
     /// SHOULD BE NEGATIVE! This value has an expected range of [-1, 0]. Is 0f by default. A value of -1 means a given object is ALWAYS in view.</param>
     /// <param name="behaviourLod">Determines the distance for which certain calculations (such as Trail Managers) perform (or don't). It is recommended to increase these values for large creatures.</param>
     /// <param name="bioReactorCharge">Total power output of this creature. All ECC creatures can be put in the bioreactor as long as this value is greater than 0.</param>
+    [Obsolete("This method is no longer intended to be used, because it sets too many properties that are already set by default and in constructors.")]
     public static void SetCreatureDataEssentials(CreatureTemplate template, LargeWorldEntity.CellLevel cellLevel, float mass, float eyeFov = 0f, BehaviourLODData behaviourLod = default, float bioReactorCharge = 200f)
     {
         template.CellLevel = cellLevel;
