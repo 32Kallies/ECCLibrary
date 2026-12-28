@@ -215,9 +215,10 @@ public sealed class CreatureTemplate
     public SwimInSchoolData SwimInSchoolData { get; set; } = null;
 
     /// <summary>
-    /// Mass in kg. Ranges from about 1.8f to 4050f. Default is 15kg.
+    /// Mass in kilograms. Ranges from about 1.8kg to 4050kg.
+    /// Creatures with a mass above 5 can damage the Seamoth on impact. Defaults to 5kg.
     /// </summary>
-    public float Mass { get; set; } = 10f;
+    public float Mass { get; set; } = 5f;
 
     /// <summary>
     /// Determines the distance for which certain calculations (such as Trail Managers) perform (or don't). It is recommended to increase these values for large creatures.
