@@ -18,8 +18,14 @@ public class LocomotionData
     /// </summary>
     public float upRotationSpeed;
     /// <summary>
-    /// How much this creature tends to "drift", in the range [0f, 1.0f]. Most common value is 0.5f. Generally values (0.3f~) are used for smaller creatures and varies for leviathans.
+    /// Determines how the creature's existing velocity affects its rotation, in the range [0f, 1.0f].
+    /// The most common factor is 0.5f.
+    /// Lower values (~0.3) are generally used for smaller creatures, which correspond to more 'drifty' motion.
     /// </summary>
+    /// <remarks>
+    /// Drift corresponds to how much the creature's existing velocity affects its target rotation.
+    /// With a value of 0, the creature struggles to rotate. With a value of 1, the creature will not have any drift.  
+    /// </remarks>
     public float driftFactor;
     /// <summary>
     /// If true, this creature will not be able to look upwards/downwards (rotation about X axis will always be 0).
@@ -40,7 +46,7 @@ public class LocomotionData
     /// <param name="maxAcceleration">How fast this creature accelerates while swimming in m/s/s. A value of 10f is used for most creatures, but 12f is used for the Reaper Leviathan &#38; Sea Dragon.</param>
     /// <param name="forwardRotationSpeed">Rotation speed when turning left/right. Generally has a value of 0.6f. Sometimes (but not always) has smaller values with larger creatures.</param>
     /// <param name="upRotationSpeed">Rotation speed when turning up/down. Generally has a value of 3f, with few exceptions.</param>
-    /// <param name="driftFactor">How much this creature tends to "drift", in the range [0f, 1.0f]. Most common value is 0.5f. Generally lower values (0.3f~) are used for smaller creatures and varies for leviathans</param>
+    /// <param name="driftFactor">Drift corresponds to how much the creature's existing velocity affects its target rotation. Valid values are in the range [0f, 1.0f]. The most common factor is 0.5f, while lower values (~0.3) are generally used for smaller creatures. With a value of 0, the creature struggles to rotate. With a value of 1, the creature will not have any drift.</param>
     /// <param name="freezeHorizontalRotation">If true, this creature will not be able to look upwards/downwards (rotation about X axis will always be 0).</param>
     /// <param name="canMoveAboveWater">If enabled, the creature can move (swim and/or walk) above water.</param>
     /// <param name="canWalkOnSurface">Typically enabled for most land creatures.</param>
