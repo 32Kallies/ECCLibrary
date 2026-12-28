@@ -69,6 +69,10 @@ public abstract partial class CreatureAsset
 
         ccs.LargeWorldEntity = prefab.EnsureComponent<LargeWorldEntity>();
         ccs.LargeWorldEntity.cellLevel = Template.CellLevel;
+        if (Template.CellLevel == LargeWorldEntity.CellLevel.Batch)
+        {
+            ECCPlugin.logger.LogWarning($"Creature '{PrefabInfo.ClassID}' has an invalid CellLevel (LargeWorldEntity.CellLevel.Batch)");
+        }
 
         ccs.EntityTag = prefab.EnsureComponent<EntityTag>();
         ccs.EntityTag.slotType = EntitySlot.Type.Creature;
@@ -127,7 +131,7 @@ public abstract partial class CreatureAsset
             // Special case 2 (PROBLEM): View model and no world model
             if (hasViewModel && !hasWorldModel)
             {
-                ECCPlugin.logger.LogWarning($"Creature '{PrefabInfo.TechType}' has a view model assigned but no world model");
+                ECCPlugin.logger.LogWarning($"Creature '{PrefabInfo.ClassID}' has a view model assigned but no world model");
             }
         }
 
@@ -150,13 +154,15 @@ public abstract partial class CreatureAsset
 
         ccs.Animator = prefab.GetComponentInChildren<Animator>();
 
-        if (ccs.Animator == null) ECCPlugin.logger.LogError($"No Animator found on creature '{PrefabInfo.ClassID}'. This WILL cause errors!");
+        if (ccs.Animator == null)
+            ECCPlugin.logger.LogError($"No Animator found on creature '{PrefabInfo.ClassID}'. This WILL cause errors!");
 
         // physics
 
         ccs.Rigidbody = prefab.EnsureComponent<Rigidbody>();
         ccs.Rigidbody.useGravity = false;
         ccs.Rigidbody.mass = Template.Mass;
+        if (Template.Mass < 0) ECCPlugin.logger.LogError($"Creature '{PrefabInfo.ClassID}' has a negative mass.");
 
         var physicMaterial = Template.PhysicMaterial;
         if (physicMaterial == null)
