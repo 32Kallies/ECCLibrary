@@ -10,25 +10,37 @@ namespace ECCLibrary;
 [BepInProcess("SubnauticaZero.exe")]
 [BepInProcess("Subnautica Below Zero")]
 #endif
+[BepInDependency("com.lee23.ecclibrary", BepInDependency.DependencyFlags.SoftDependency)] // load after normal ECC Library
 internal class ECCPlugin : BaseUnityPlugin
 {
-    public static ECCConfig config = OptionsPanelHandler.RegisterModOptions<ECCConfig>();
+    public new static readonly ECCConfig Config = OptionsPanelHandler.RegisterModOptions<ECCConfig>();
 
-    public static ManualLogSource logger;
+    private static bool _initialized;
 
+    // Some mods call functions that log before the plugin awake is called, unfortunately
+    private static readonly ManualLogSource PlaceholderLogger = new("ECC Library Legacy Compatibility Logger");
+
+    public new static ManualLogSource Logger // Some mods may access this before it exists
+    {
+        get => !_initialized ? PlaceholderLogger : field;
+        private set;
+    }
+    
     private void Awake()
     {
-        logger = Logger;
+        Logger = base.Logger;
 
-        logger.LogInfo($"Patching {PluginInfo.PLUGIN_NAME} ({PluginInfo.PLUGIN_GUID}) v{PluginInfo.PLUGIN_VERSION}...");
+        Logger.LogInfo($"Patching {PluginInfo.PLUGIN_NAME} ({PluginInfo.PLUGIN_GUID}) v{PluginInfo.PLUGIN_VERSION}...");
 
         Harmony harmony = new Harmony(PluginInfo.PLUGIN_GUID);
         harmony.PatchAll(Assembly.GetExecutingAssembly());
 
-        logger.LogInfo("Attempting to create example creatures....");
+        Logger.LogInfo("Attempting to create example creatures....");
 
         Examples.ExamplePatcher.PatchExampleCreatures();
 
-        logger.LogInfo($"Finished patching {PluginInfo.PLUGIN_NAME}!");
+        Logger.LogInfo($"Finished patching {PluginInfo.PLUGIN_NAME}!");
+        
+        _initialized = true;
     }
 }

@@ -19,7 +19,7 @@ public class HeldFish : DropTool
         {
             if (string.IsNullOrEmpty(animationName))
             {
-                ECCPlugin.logger.LogError("Item {0} has an invalid ReferenceHoldingAnimation TechType");
+                ECCPlugin.Logger.LogError("Item {0} has an invalid ReferenceHoldingAnimation TechType");
             }
             return animationName;
         }

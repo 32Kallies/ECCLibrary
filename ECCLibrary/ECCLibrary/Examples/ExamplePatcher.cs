@@ -50,7 +50,7 @@ internal static class ExamplePatcher
             }.SetWaterParkCreatureData(new WaterParkCreatureDataStruct(0.1f, 1f, 1f, 1f, false, true, "ExampleShark", "ExampleShark")),
             ModifyExampleShark
         );
-        if (ECCPlugin.config.EnableExampleShark)
+        if (ECCPlugin.Config.EnableExampleShark)
         {
             exampleShark.CustomPrefab.SetSpawns(new SpawnLocation(new Vector3(5, -800, 500)));
         }

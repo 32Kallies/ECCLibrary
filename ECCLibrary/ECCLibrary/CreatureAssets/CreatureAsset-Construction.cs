@@ -75,7 +75,7 @@ public abstract partial class CreatureAsset
         ccs.LargeWorldEntity.cellLevel = Template.CellLevel;
         if (Template.CellLevel == LargeWorldEntity.CellLevel.Batch)
         {
-            ECCPlugin.logger.LogWarning($"Creature '{PrefabInfo.ClassID}' has an invalid CellLevel (LargeWorldEntity.CellLevel.Batch)");
+            ECCPlugin.Logger.LogWarning($"Creature '{PrefabInfo.ClassID}' has an invalid CellLevel (LargeWorldEntity.CellLevel.Batch)");
         }
 
         ccs.EntityTag = prefab.EnsureComponent<EntityTag>();
@@ -135,7 +135,7 @@ public abstract partial class CreatureAsset
             // Special case 2 (PROBLEM): View model and no world model
             if (hasViewModel && !hasWorldModel)
             {
-                ECCPlugin.logger.LogWarning($"Creature '{PrefabInfo.ClassID}' has a view model assigned but no world model");
+                ECCPlugin.Logger.LogWarning($"Creature '{PrefabInfo.ClassID}' has a view model assigned but no world model");
             }
         }
 
@@ -159,14 +159,14 @@ public abstract partial class CreatureAsset
         ccs.Animator = prefab.GetComponentInChildren<Animator>();
 
         if (ccs.Animator == null)
-            ECCPlugin.logger.LogError($"No Animator found on creature '{PrefabInfo.ClassID}'. This WILL cause errors!");
+            ECCPlugin.Logger.LogError($"No Animator found on creature '{PrefabInfo.ClassID}'. This WILL cause errors!");
 
         // physics
 
         ccs.Rigidbody = prefab.EnsureComponent<Rigidbody>();
         ccs.Rigidbody.useGravity = false;
         ccs.Rigidbody.mass = Template.Mass;
-        if (Template.Mass < 0) ECCPlugin.logger.LogError($"Creature '{PrefabInfo.ClassID}' has a negative mass.");
+        if (Template.Mass < 0) ECCPlugin.Logger.LogError($"Creature '{PrefabInfo.ClassID}' has a negative mass.");
 
         var physicMaterial = Template.PhysicMaterial;
         if (physicMaterial == null)
@@ -389,7 +389,7 @@ public abstract partial class CreatureAsset
                     fpsModel.propModel = prefab.SearchChild(pickupableData.WorldModelName);
                     if (fpsModel.propModel == null)
                     {
-                        ECCPlugin.logger.LogError($"Error finding World model. No child of name {pickupableData.WorldModelName} exists in the hierarchy of item {ClassID}.");
+                        ECCPlugin.Logger.LogError($"Error finding World model. No child of name {pickupableData.WorldModelName} exists in the hierarchy of item {ClassID}.");
                     }
                     else
                     {
@@ -398,7 +398,7 @@ public abstract partial class CreatureAsset
                     fpsModel.viewModel = prefab.SearchChild(pickupableData.ViewModelName);
                     if (fpsModel.viewModel == null)
                     {
-                        ECCPlugin.logger.LogError($"Error finding View model. No child of name {pickupableData.ViewModelName} exists in the hierarchy of item {ClassID}.");
+                        ECCPlugin.Logger.LogError($"Error finding View model. No child of name {pickupableData.ViewModelName} exists in the hierarchy of item {ClassID}.");
                     }
                 }
             }

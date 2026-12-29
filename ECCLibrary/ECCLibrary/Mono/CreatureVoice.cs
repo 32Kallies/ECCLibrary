@@ -124,7 +124,7 @@ public class CreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
     {
         if (!_prepared)
         {
-            ECCPlugin.logger.LogError(this + " is not ready to play audio!");
+            ECCPlugin.Logger.LogError(this + " is not ready to play audio!");
         }
         
         if (_hasFarSound && Vector3.Distance(MainCamera.camera.transform.position, transform.position) >= farThreshold)

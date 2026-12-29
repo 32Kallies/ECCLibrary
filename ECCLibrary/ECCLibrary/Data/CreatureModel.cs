@@ -29,7 +29,7 @@ public union CreatureModel(Func<GameObject>, Func<IOut<GameObject>, IEnumerator>
                 break;
             default: throw new InvalidDataException("Unrecognized creature model type");
         }
-        if (model == null) ECCPlugin.logger.LogError("CreatureModel returned a null/missing GameObject");
+        if (model == null) ECCPlugin.Logger.LogError("CreatureModel returned a null/missing GameObject");
         result.Set(model);
     }
 }

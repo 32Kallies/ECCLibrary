@@ -216,8 +216,8 @@ public static partial class CreaturePrefabUtils
     {
         triggerObject.EnsureComponent<VFXSurface>().surfaceType = VFXSurfaceTypes.organic;
         var collider = triggerObject.GetComponent<Collider>();
-        if (collider == null) ECCPlugin.logger.LogError($"No Collider found on trigger object '{triggerObject}'. This WILL cause errors!");
-        else if (!collider.isTrigger) ECCPlugin.logger.LogError($"Collider '{collider}' is not a trigger! This will NOT work!");
+        if (collider == null) ECCPlugin.Logger.LogError($"No Collider found on trigger object '{triggerObject}'. This WILL cause errors!");
+        else if (!collider.isTrigger) ECCPlugin.Logger.LogError($"Collider '{collider}' is not a trigger! This will NOT work!");
         var onTouch = triggerObject.EnsureComponent<OnTouch>();
         var setDelayed = triggerObject.EnsureComponent<SetOnTouchCallbackDelayed>();
         setDelayed.onTouch = onTouch;

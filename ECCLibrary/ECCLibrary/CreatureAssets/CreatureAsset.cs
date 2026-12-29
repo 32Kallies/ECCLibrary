@@ -56,7 +56,7 @@ public partial class CreatureAsset
     {
         if (_registered)
         {
-            ECCPlugin.logger.LogError($"Preventing double-registration of creature '{this}'. Only ever call Register once per CreatureAsset.");
+            ECCPlugin.Logger.LogError($"Preventing double-registration of creature '{this}'. Only ever call Register once per CreatureAsset.");
             return;
         }
         
@@ -68,14 +68,14 @@ public partial class CreatureAsset
 
         if (PrefabInfo.TechType == TechType.None)
         {
-            ECCPlugin.logger.LogError($"Attempting to register creature '{this}' without a valid TechType! Exiting early.");
+            ECCPlugin.Logger.LogError($"Attempting to register creature '{this}' without a valid TechType! Exiting early.");
             return;
         }
 
         var registeringTechTypeForFirstTime = SanityChecking.TryRegisterTechTypeForFirstTime(TechType); 
         if (!registeringTechTypeForFirstTime)
         {
-            ECCPlugin.logger.LogInfo($"Registering multiple creatures with the same TechType ('{TechType}')! " +
+            ECCPlugin.Logger.LogInfo($"Registering multiple creatures with the same TechType ('{TechType}')! " +
                                         $"The new creature of Class ID '{ClassID}' will NOT override any TechType-specific data.");
         }
 

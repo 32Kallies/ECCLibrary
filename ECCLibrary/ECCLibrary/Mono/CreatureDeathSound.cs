@@ -26,7 +26,7 @@ public class CreatureDeathSound : MonoBehaviour
     {
         if (deathSoundEmitter == null)
         {
-            ECCPlugin.logger.LogError("No emitter assigned to " + this);
+            ECCPlugin.Logger.LogError("No emitter assigned to " + this);
             return;
         }
         deathSoundEmitter.Play();

@@ -49,7 +49,7 @@ public class SetOnTouchCallbackDelayed : MonoBehaviour
                 return new UnityAction<Collider>((collider) => action.Method.Invoke(action.Target, new object[] { collider }));
             }
         }
-        ECCPlugin.logger.LogError($"Error in SetOnTouchCallbackDelayed.GetCallbackAction: Failed to find correct OnTouch target! Search parameters: {callbackGameObject}, {callbackTypeName}, {callbackMethodName}.");
+        ECCPlugin.Logger.LogError($"Error in SetOnTouchCallbackDelayed.GetCallbackAction: Failed to find correct OnTouch target! Search parameters: {callbackGameObject}, {callbackTypeName}, {callbackMethodName}.");
         return null;
     }
 

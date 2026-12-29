@@ -85,7 +85,7 @@ public sealed class CreatureTemplate
         [Obsolete("As of ECC 2.3.0, the Model of a creature asset should not be read synchronously. This will be removed in the future.", true)]
         get
         {
-            ECCPlugin.logger.LogError("As of ECC 2.3.0, the Model of a creature asset should not be read synchronously. " +
+            ECCPlugin.Logger.LogError("As of ECC 2.3.0, the Model of a creature asset should not be read synchronously. " +
                                       "This obsolete property getter will be removed in the future. Use CreatureModel instead.");
             // If the cached model exists, return it
             if (CreatureModel is Func<GameObject> func) return func.Invoke();
@@ -355,7 +355,7 @@ public sealed class CreatureTemplate
         EcoTargetType = ecoTargetType;
         LiveMixinData = CreatureDataUtils.CreateLiveMixinData(maxHealth);
         string modName = Assembly.GetCallingAssembly().GetName().Name;
-        ECCPlugin.logger.LogWarning(
+        ECCPlugin.Logger.LogWarning(
             $"[{modName}] The (GameObject, BehaviourType, EcoTargetType, float) CreatureTemplate " +
             $"constructor is obsolete! This will be removed in the future.");
     }
@@ -375,7 +375,7 @@ public sealed class CreatureTemplate
         EcoTargetType = ecoTargetType;
         LiveMixinData = CreatureDataUtils.CreateLiveMixinData(maxHealth);
         string modName = Assembly.GetCallingAssembly().GetName().Name;
-        ECCPlugin.logger.LogWarning(
+        ECCPlugin.Logger.LogWarning(
             $"[{modName}] The (Func<GameObject>, BehaviourType, EcoTargetType, float) CreatureTemplate " +
             $"constructor is obsolete! This will be removed in the future.");
     }
