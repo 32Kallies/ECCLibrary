@@ -10,7 +10,7 @@ namespace ECCLibrary;
 [BepInProcess("SubnauticaZero.exe")]
 [BepInProcess("Subnautica Below Zero")]
 #endif
-[BepInDependency("com.lee23.ecclibrary", BepInDependency.DependencyFlags.SoftDependency)] // load after normal ECC Library
+[BepInDependency("com.lee23.ecclibrary", BepInDependency.DependencyFlags.SoftDependency)] // load after legacy support plugin
 internal class ECCPlugin : BaseUnityPlugin
 {
     public new static readonly ECCConfig Config = OptionsPanelHandler.RegisterModOptions<ECCConfig>();
